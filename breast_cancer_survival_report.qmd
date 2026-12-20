@@ -288,7 +288,7 @@ hr_pos_p   <- sp$coefficients["hr_statusER+ or PR+", "Pr(>|z|)"]
 
 ::: {.callout-note}
 **Active data source for this render:** `r data_label`.  
-*Data governance:* The original SPSS file (`Breast cancer survival_AAA.sav`) is excluded from GitHub via `.gitignore`. Anyone cloning the public repository reproduces this entire report end-to-end from `data/breast_cancer_synthetic.csv` using the same Quarto source.
+*Data governance:* The original SPSS file (`Breast cancer survival_AAA.sav`) is excluded from GitHub via `.gitignore`. The submitted HTML was rendered locally from that file. Anyone cloning the repository can run the same Quarto source on `data/breast_cancer_synthetic.csv`, which gives different estimates.
 :::
 
 <span class="part-badge">Part A · Main Report (≤ 1,000 prose words)</span>
@@ -609,15 +609,15 @@ cowplot::plot_grid(top_row, bot_row, ncol = 1, rel_heights = c(1, 1.08))
 
 # 4. Interpretation
 
-Larger tumors were associated with higher mortality after adjustment. Survival curves differed by nodal involvement before adjustment. In the public synthetic model, the adjusted estimate for nodal burden was higher than one, but its confidence interval included one. The data therefore leave uncertainty about the independent association. These patterns illustrate why tumor size matters when assessing prognosis. Synthetic results cannot establish the benefit of an early detection programme.
+After adjustment, each doubling of tumor size was associated with about `r sprintf("%.1f", ps_dbl_hr)` times the hazard of death. `r if (ln_p < 0.05) "More positive nodes were also independently associated with a higher hazard, so nodal burden adds prognostic information beyond tumor size." else "The adjusted estimate for nodal burden was above one, but its confidence interval included one, leaving uncertainty about an independent association."` Hormone receptor status, grade and age were not significantly associated after adjustment; the receptor confidence interval (`r sprintf("%.2f", hr_pos_lo)`–`r sprintf("%.2f", hr_pos_hi)`) included one. Discrimination was moderate (C = `r sprintf("%.2f", sp$concordance[1])`). These factors identify a higher-risk group who may need closer follow-up. Prognostic results cannot establish the benefit of an early detection programme.
 
 Few deaths, missing grade and receptor data, possible differences in censoring and unmeasured treatment and stage limit interpretation. The source file also showed unusual ID ordering.
 
 # 5. Summary
 
-Across `r format(n_total, big.mark = ",")` patients (`r n_deaths` deaths; `r format(round(person_mo, 0), big.mark = ",")` person-months), survival was high (5-year `r sprintf("%.1f%%", 100*s60$surv)`, 10-year `r sprintf("%.1f%%", 100*s120$surv)`; median Not Reached). Larger tumors were associated with higher adjusted mortality. The synthetic analysis illustrates the value of reporting prognosis alongside uncertainty.
+Across `r format(n_total, big.mark = ",")` patients (`r n_deaths` deaths; `r format(round(person_mo, 0), big.mark = ",")` person-months), survival was high (5-year `r sprintf("%.1f%%", 100*s60$surv)`, 10-year `r sprintf("%.1f%%", 100*s120$surv)`; median Not Reached). Larger tumors`r if (ln_p < 0.05) " and higher positive node counts were" else " were"` independently associated with higher adjusted mortality. These findings identify a higher-risk group; they describe prognosis, not the effect of earlier detection.
 
-**Word count (public report) — 870 words**, excluding headings, tables, figures, captions, code and references.
+**Word count (submitted report, real data) — 896 words**, excluding headings, tables, figures, captions, code and references.
 
 ---
 

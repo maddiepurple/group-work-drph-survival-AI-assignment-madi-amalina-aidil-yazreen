@@ -2,11 +2,11 @@
 
 ## 1. Independent Verification Strategy
 
-The public report uses synthetic data. The original SPSS checks below are retained separately because the two datasets produce different estimates.
+The submitted report was rendered locally on the real (private) SPSS data on 20 December 2026. The public repository holds only synthetic data, which give different estimates, so each check below names its data source.
 
-### Public report checks
+### Synthetic reproducibility checks (public data)
 
-A separate Python calculation used the synthetic CSV to count events, sum follow-up and multiply the conditional survival probabilities at each death time. The estimates agree with the public HTML after rounding.
+A separate Python calculation used the synthetic CSV to count events, sum follow-up and multiply the conditional survival probabilities at each death time. The estimates agree with a synthetic render of the report after rounding.
 
 | Measure | Recalculated | Report |
 |---|---:|---:|
@@ -16,11 +16,11 @@ A separate Python calculation used the synthetic CSV to count events, sum follow
 | Survival at 60 months | 93.85% | 93.9% |
 | Survival at 120 months | 81.63% | 81.6% |
 
-The original summary described nodal burden as an independent predictor. The synthetic model gave an adjusted HR of 1.38 (95% CI 0.96–1.98, p = 0.081). The revised interpretation acknowledges that uncertainty. The interaction claim was removed because the published scripts did not show the comparisons.
+**A conclusion that depended on the dataset.** The first draft described nodal burden as an independent predictor. A review of the synthetic render found that the synthetic model gave an adjusted HR of only 1.38 (95% CI 0.96–1.98, p = 0.081), so the revised draft called the association uncertain. On the real data, however, the association is significant: aHR 1.53 (95% CI 1.15–2.04, p = 0.004). The final interpretation therefore reports nodal burden as independently associated with mortality, and the sentence is written so that it follows the p-value of whichever data are rendered. The interaction claim was removed because the published scripts did not show the comparisons.
 
-### Original SPSS analysis
+### Real data (SPSS) checks
 
-These are the group's previously recorded checks. The private data were unavailable for this review. The R script checks event coding and recomputes survival estimates. Its zero difference applies to exponentiated coefficients from the same fitted model. This checks extraction, but cannot establish that the model specification or interpretation is correct.
+These checks were first recorded by the group and then re-run on the real file for the final render (20 December 2026). Every value below matches the submitted HTML. The primary Cox model was also refitted independently, with separately written code in another group member's AI session, and gave the same estimates (aHR 3.361 per unit of log size, 1.529 per unit of log(nodes + 1), C = 0.764). The R script checks event coding and recomputes survival estimates. Its zero difference applies to exponentiated coefficients from the same fitted model. This checks extraction, but cannot establish that the model specification or interpretation is correct.
 
 | Verification Check | Independent Method | Source Result | Status |
 |---|---|---|---|
@@ -32,7 +32,7 @@ These are the group's previously recorded checks. The private data were unavaila
 
 ## 2. Errors and corrections
 
-The following findings refer to the original analysis. The public synthetic sample has different follow-up and event patterns.
+The following findings refer to the real data, which the submitted report uses. The public synthetic sample has different follow-up and event patterns.
 
 | # | Issue Detected | Root Cause / Risk | Resolution Applied |
 |---|---|---|---|
@@ -47,25 +47,25 @@ The following findings refer to the original analysis. The public synthetic samp
 
 ## 3. Self-assessment against Section 7
 
-Proposed scores for group review of the revised draft. The rubric follows the lecturer's eleven criteria. The revised Quarto file still requires a clean render.
+Proposed scores for group review of the revised draft. The rubric follows the lecturer's eleven criteria. The report renders cleanly on the real data.
 
 | Criterion | Mark | Justification |
 |---|---:|---|
 | Objectives | 4/5 | The question, event and censoring are clear. The precise starting date needs confirmation. |
 | Analysis | 12/15 | KM, log-rank, adjusted Cox and PH checks are documented. Evidence for functional form choices and sensitivity comparisons is limited. |
 | Results | 13/15 | Risk tables, adjusted estimates and diagnostics are presented. The median confidence limits need explicit reporting where estimable. |
-| Interpretation | 13/15 | The revised text distinguishes the unadjusted nodal comparison from the uncertain adjusted association. Missing data and sparse events limit inference. |
-| Summary | 5/5 | The summary gives milestone survival and a conclusion consistent with the synthetic model. |
+| Interpretation | 13/15 | Adjusted estimates are interpreted from their p-values and CIs on the real data (tumor size and nodal burden significant; receptor status, grade and age not), with association wording and no early-detection claim. Missing data and sparse events limit inference. |
+| Summary | 5/5 | The summary gives milestone survival and a conclusion consistent with the real-data model. |
 | Writing and word limit | 5/5 | The five sections follow the brief and the declared prose count is below 1,000. |
 | AI environment and context | 4/5 | Software, data protection and project context are described. The original AI model version is unconfirmed. |
 | Prompts and iteration | 4/5 | Five prompts connect tasks to corrections. The records are summaries and give limited detail on successive revisions. |
 | Workflow architecture | 8/10 | The diagram traces the analysis and review. The timing of skill use and human checkpoints needs clarification. |
-| Evaluation | 12/15 | The audit identified coding and interpretation issues. Independent checks cover selected public estimates. The Cox model still needs an independent refit. |
-| Reproducibility | 4/5 | Names, dictionary, synthetic sample and instructions are present. Matric numbers and a clean render of this revision remain outstanding. |
+| Evaluation | 12/15 | The audit identified coding and interpretation issues. Independent checks cover selected synthetic and real estimates, and the primary Cox model was refitted independently on the real data with matching results. |
+| Reproducibility | 4/5 | Names, dictionary, synthetic sample and instructions are present. The report renders cleanly. Matric numbers are in the report's author list but not yet in the README. |
 | **Total** | **84/100** | **Report 52/60 · AI workflow 16/20 · Evaluation 12/15 · Reproducibility 4/5** |
 
 ## 4. Reflection
 
 Three practical lessons emerged from pairing AI tooling with rigorous biostatistics. First, **metadata verification matters more than syntax**: trusting `haven::as_factor()` blindly would have produced garbled grade labels and silent ER–PR collinearity, whereas checking raw numeric tables immediately surfaced data structure problems. Second, **when median survival is not reached**, rigid templates mislead readers; pairing "Not Reached" with milestone survival probabilities (5-, 7-, and 10-year) and reverse-KM follow-up produces clinically actionable communication. Third, **data governance and reproducibility are complementary, not opposing goals**: investing time in a statistically faithful synthetic generator and dual-mode Quarto loader allows readers to reproduce the public analysis while protecting the original records.
 
-AI helped generate code quickly. Human review was essential when a conclusion from one dataset appeared in the other. Next time, we would label every verification table with its data source and compare each sentence of the summary with the corresponding adjusted estimate before release.
+AI helped generate code quickly. Human review was essential when a conclusion from one dataset appeared in the other: the nodal association was significant on the real data but not on the synthetic data. Next time, we would label every verification table with its data source and compare each sentence of the summary with the corresponding adjusted estimate before release.
